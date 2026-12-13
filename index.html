@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXO | Tienda Online</title>
+<style>
+:root {
+  --navy:#14243a;
+  --gold:#c5a46d;
+  --cream:#f6f4ef;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--cream);
+  color:#253246;
+}
+header{
+  background:var(--navy);
+  color:white;
+  padding:20px;
+  border-bottom:3px solid var(--gold);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{
+  font-family:Georgia,serif;
+  font-size:27px;
+  letter-spacing:3px;
+}
+.logo span{color:var(--gold)}
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:5px;
+}
+.hero{
+  background:linear-gradient(120deg,#14243a,#30465a);
+  color:white;
+  padding:65px 25px;
+  text-align:center;
+}
+.hero h1{
+  font-family:Georgia,serif;
+  font-size:42px;
+}
+.hero p{color:#d5dce5}
+button{
+  background:var(--navy);
+  color:white;
+  border:0;
+  border-radius:7px;
+  padding:12px 18px;
+  cursor:pointer;
+}
+button:hover{opacity:.85}
+.gold{background:var(--gold);color:#14243a}
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:35px 20px;
+}
+h2{
+  font-family:Georgia,serif;
+  color:var(--navy);
+}
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+.card{
+  background:white;
+  border:1px solid #e6e2d9;
+  border-radius:12px;
+  overflow:hidden;
+  padding-bottom:18px;
+}
+.art{
+  background:#e9e4d9;
+  height:150px;
+  display:grid;
+  place-items:center;
+  font-size:55px;
+}
+.info{padding:15px}
+.price{
+  font-size:20px;
+  font-weight:bold;
+  color:var(--navy);
+  margin:12px 0;
+}
+.trust{
+  background:white;
+  padding:30px 15px;
+  text-align:center;
+  border-block:1px solid #e6e2d9;
+}
+footer{
+  background:#101e30;
+  color:white;
+  padding:25px;
+  text-align:center;
+}
+.admin{
+  display:none;
+  background:white;
+  padding:20px;
+  margin-top:30px;
+  border-radius:12px;
+}
+input{
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:1px solid #ccc;
+  border-radius:7px;
+}
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0009;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-box{
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  width:100%;
+  max-width:400px;
+}
+.admin-link{color:var(--gold)}
+@media(max-width:500px){
+  .hero h1{font-size:32px}
+  header{padding:14px}
+  .logo{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">NEXO<span>.</span></div>
+  <nav>
+    <a href="#productos">Tienda</a>
+    <a href="#confianza">Nosotros</a>
+    <button onclick="verCarrito()">Carrito (<span id="cantidad">0</span>)</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Elegí con confianza.<br>Comprá tranquilo.</h1>
+  <p>Calidad, elegancia y una experiencia de compra sencilla.</p>
+  <a href="#productos"><button class="gold">Ver productos</button></a>
+</section>
+
+<main>
+  <h2 id="productos">Productos destacados</h2>
+  <div class="products" id="lista"></div>
+
+  <section class="admin" id="panel">
+    <h2>Panel de administración</h2>
+    <p>Agregar productos a la tienda.</p>
+    <input id="nombre" placeholder="Nombre del producto">
+    <input id="precio" type="number" placeholder="Precio en ARS">
+    <input id="descripcion" placeholder="Descripción">
+    <button onclick="agregar()">Agregar producto</button>
+    <div id="gestion"></div>
+    <button onclick="cerrarSesion()">Cerrar sesión</button>
+  </section>
+</main>
+
+<section class="trust" id="confianza">
+  <h2>¿Por qué elegir NEXO?</h2>
+  <p>Información clara · Compra sencilla · Atención cercana</p>
+</section>
+
+<footer>
+  <p>© 2026 NEXO. Todos los derechos reservados.</p>
+  <a href="#" class="admin-link" onclick="login();return false">Acceso administrativo</a>
+</footer>
+
+<div class="modal" id="ventana">
+  <div class="modal-box">
+    <h2>Acceso administrativo</h2>
+    <input id="clave" type="password" placeholder="Contraseña">
+    <button onclick="entrar()">Ingresar</button>
+    <button onclick="cerrar()">Cancelar</button>
+    <p>Demo: contraseña nexo-demo</p>
+  </div>
+</div>
+
+<div class="modal" id="carrito">
+  <div class="modal-box">
+    <h2>Mi carrito</h2>
+    <div id="contenidoCarrito"></div>
+    <p id="total"></p>
+    <p>Los pagos todavía no están habilitados.</p>
+    <button onclick="cerrarCarrito()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+let productos=[
+ {id:1,nombre:"Auriculares inalámbricos",precio:28500,desc:"Sonido claro para todos los días.",emoji:"🎧"},
+ {id:2,nombre:"Reloj clásico",precio:42000,desc:"Diseño elegante y moderno.",emoji:"⌚"},
+ {id:3,nombre:"Mochila urbana",precio:36500,desc:"Práctica y cómoda.",emoji:"🎒"}
+];
+let carrito=[];
+
+const dinero=n=>new Intl.NumberFormat("es-AR",{
+ style:"currency",currency:"ARS",maximumFractionDigits:0
+}).format(n);
+
+function seguro(t){
+ return String(t).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function mostrar(){
+ document.getElementById("lista").innerHTML=productos.map(p=>`
+ <article class="card">
+  <div class="art">${p.emoji}</div>
+  <div class="info">
+   <h3>${seguro(p.nombre)}</h3>
+   <p>${seguro(p.desc)}</p>
+   <div class="price">${dinero(p.precio)}</div>
+   <button onclick="sumar(${p.id})">Agregar al carrito</button>
+  </div>
+ </article>`).join("");
+ document.getElementById("cantidad").textContent=
+ carrito.reduce((s,p)=>s+p.cantidad,0);
+ gestion();
+}
+
+function sumar(id){
+ let p=carrito.find(x=>x.id===id);
+ if(p)p.cantidad++;
+ else carrito.push({id,cantidad:1});
+ mostrar();
+}
+
+function verCarrito(){
+ document.getElementById("carrito").style.display="flex";
+ let total=0;
+ document.getElementById("contenidoCarrito").innerHTML=
+ carrito.map(x=>{
+ let p=productos.find(y=>y.id===x.id);
+ let subtotal=p.precio*x.cantidad;
+ total+=subtotal;
+ return `<p>${seguro(p.nombre)} x ${x.cantidad} — ${dinero(subtotal)}</p>`;
+ }).join("")||"Tu carrito está vacío.";
+ document.getElementById("total").textContent="Total: "+dinero(total);
+}
+
+function cerrarCarrito(){
+ document.getElementById("carrito").style.display="none";
+}
+
+function login(){
+ document.getElementById("ventana").style.display="flex";
+}
+
+function cerrar(){
+ document.getElementById("ventana").style.display="none";
+}
+
+function entrar(){
+ if(document.getElementById("clave").value==="nexo-demo"){
+  cerrar();
+  document.getElementById("panel").style.display="block";
+  document.getElementById("panel").scrollIntoView();
+ }else{
+  alert("Contraseña incorrecta");
+ }
+}
+
+function cerrarSesion(){
+ document.getElementById("panel").style.display="none";
+}
+
+function agregar(){
+ let nombre=document.getElementById("nombre").value.trim();
+ let precio=Number(document.getElementById("precio").value);
+ let desc=document.getElementById("descripcion").value.trim();
+ if(!nombre||precio<=0||!Number.isFinite(precio)){
+  alert("Completá un nombre y un precio válido.");
+  return;
+ }
+ productos.push({
+  id:Date.now(),nombre,precio,
+  desc:desc||"Consultá los detalles.",
+  emoji:"📦"
+ });
+ document.getElementById("nombre").value="";
+ document.getElementById("precio").value="";
+ document.getElementById("descripcion").value="";
+ mostrar();
+}
+
+function eliminar(id){
+ productos=productos.filter(p=>p.id!==id);
+ carrito=carrito.filter(p=>p.id!==id);
+ mostrar();
+}
+
+function gestion(){
+ document.getElementById("gestion").innerHTML=productos.map(p=>`
+ <p>${seguro(p.nombre)} — ${dinero(p.precio)}
+ <button onclick="eliminar(${p.id})">Eliminar</button></p>
+ `).join("");
+}
+
+mostrar();
+</script>
+</body>
+</html>
